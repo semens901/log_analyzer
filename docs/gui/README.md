@@ -41,11 +41,15 @@ prints a short diagnostic message instead of a traceback.
 | `menu_bar.py` | File / View / Help menu bar (dark-themed). |
 | `top_bar.py` | Header: logo, title, subtitle, demo file info, **Open File** button. |
 | `summary_panel.py` | Compact counters: Total, DEBUG, INFO, WARNING, ERROR, CRITICAL. |
-| `log_table.py` | `ttk.Treeview` log table with scrollbars and per-level row colours. |
+| `log_table.py` | `ttk.Treeview` whose columns are built from the detected `ColumnSpec` list; per-level row colours. |
+| `value_format.py` | One-line cell formatting: missing → `None`, nested values → compact JSON, long text truncated. |
 | `detail_panel.py` | Selected record metadata + highlighted JSON view. |
 | `status_bar.py` | Bottom status line: status, file name, record count, view mode. |
 
 All widgets are composed as small classes; none of them contains business logic.
+
+Related non-GUI modules used by the table: `core/schema.py` (column detection),
+`models/column_spec.py` (`ColumnSpec`), `utils/level_utils.py` (level normalisation).
 
 ## 4. Window layout
 
@@ -100,6 +104,11 @@ literals `#569CD6`, punctuation `#808080`.
   plus a few intentionally malformed lines (to exercise error handling).
 - Records mimic structured JSON logs: `timestamp`, `level`, `logger`, `message`,
   and optional `thread`, `context` (nested object) and `tags` (array).
+- Columns are inferred from record contents: semantic roles (Time/Level/Logger/
+  Message) are found via aliases (`@timestamp`/`severity`/`service`/`msg`, ...);
+  up to four extra keys are chosen by frequency/cardinality score (max 8 columns).
+- If a record lacks a column key, the cell shows `None`. Nested objects/arrays are
+  rendered as compact JSON in a single cell (full JSON is in the details panel).
 - Loaded records populate the table; malformed lines are skipped and reported in
   the status bar. Level counters are computed from the loaded records.
 
@@ -107,12 +116,14 @@ literals `#569CD6`, punctuation `#808080`.
 
 - On start the app loads `examples/sample.jsonl` automatically.
 - **Open File** (button and File menu) opens a file dialog and reloads the chosen
-  JSONL file (table, counters and status are refreshed).
+  JSONL file. On each load the column set is re-detected; the table, counters,
+  file name and status are refreshed.
 - **View → Reset Layout** restores default column widths and re-selects the first
   record.
 - **Help → About** shows a real informational dialog; **File → Exit** closes.
-- Not implemented yet: filtering, searching, sorting, advanced analytics,
-  live-tail, export. Selecting a row shows that record's JSON.
+- Not implemented yet: filtering, searching, row sorting (temporarily disabled in
+  the dynamic table), advanced analytics, live-tail, export. Selecting a row shows
+  that record's JSON.
 
 ## 8. Tkinter observations / limitations
 
@@ -132,8 +143,9 @@ literals `#569CD6`, punctuation `#808080`.
 ## 9. Data flow
 
 - The **Application** layer (`application.py`) loads the file via
-  `data_access/jsonl_reader.py`, parses lines with `core/parser.py`, computes
-  counters with `core/statistics.py`, and passes the result to the GUI.
+  `data_access/jsonl_reader.py`, parses lines with `core/parser.py`, detects table
+  columns with `core/schema.py`, computes counters with `core/statistics.py`, and
+  passes the result to the GUI.
 - The GUI (`presentation/gui`) only displays the data it receives and never reads
-  files itself. Widgets expose small update methods (`set_records`, `set_summary`,
-  `set_record_count`, `set_file`) used when a new file is loaded.
+  files itself. Widgets expose small update methods (`set_data`, `set_summary`,
+  `set_record_count`, `set_file_name`) used when a new file is loaded.

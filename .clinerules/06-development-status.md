@@ -34,6 +34,7 @@ The following requirements have been established by the project owner.
 | Requirement | Current decision |
 |---|---|
 | Programming language | Python 3.8 |
+| Project location | `/home/simon/PythonProjects/LogAnalyzer/log_analyzer`; the old `CppProjects` copy is deleted |
 | Input format | JSONL (JSON Lines) |
 | Typical file size | 10–100 MB |
 | Third-party dependencies | Not allowed without approval |
@@ -171,14 +172,15 @@ The AI agent must inspect the repository before updating this section.
 | Project initialization | Implemented | Layered package `src/loganalyzer/` (Models / Data Access / Core / Application / Presentation). |
 | JSONL reader | Implemented | `data_access/jsonl_reader.py` — streamed line reading. |
 | JSON parser | Implemented | `core/parser.py` — parses JSON objects; reports malformed lines. |
-| Data models | Implemented | `ParsingResult`, `LoadResult`. |
+| Data models | Implemented | `ParsingResult`, `LoadResult`, `ColumnSpec`. |
+| Schema detection / dynamic columns | Implemented | `core/schema.py` + `models/column_spec.py`: role aliases + up to 4 extra keys (max 8); missing values shown as `None`. |
 | Filtering | Not implemented | `core/filter_engine.py` is empty. |
 | Searching | Not implemented | Not implemented. |
 | Statistics | Implemented | `core/statistics.py` — per-level counts. |
 | Presentation layer | Implemented | Tkinter dark GUI in `presentation/gui/`. |
 | Application entry point | Implemented | `python -m loganalyzer` loads `examples/sample.jsonl` by default. |
-| Automated tests | In progress | `unittest` tests for reader, parser, statistics. |
-| Documentation | In progress | README / Architecture / docs/gui updated; ComponentDiagram still aspirational. |
+| Automated tests | In progress | `unittest` tests for reader, parser, statistics, schema detection, cell formatting. |
+| Documentation | In progress | README / Architecture / ComponentDiagram / docs/gui updated; Russian copies: `README_ru.md` and `docs/*_ru.md`. |
 
 Do not replace `Unknown` with `Implemented` or `Tested` without inspecting the actual implementation.
 

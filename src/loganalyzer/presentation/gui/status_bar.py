@@ -26,7 +26,7 @@ class StatusBar(ttk.Frame):
 
         right = tk.Frame(self, bg=Palette.SURFACE)
         right.pack(side="right", padx=12, pady=4)
-        self._segment(right, file_name, color=Palette.TEXT_MUTED)
+        self._file_label = self._segment(right, file_name, color=Palette.TEXT_MUTED)
         self._separator(right)
         self._count_label = self._segment(right, "%d records" % record_count, color=Palette.TEXT)
         self._separator(right)
@@ -51,3 +51,7 @@ class StatusBar(ttk.Frame):
     def set_record_count(self, count: int) -> None:
         """Update the record-count segment."""
         self._count_label.configure(text="%d records" % count)
+
+    def set_file_name(self, name: str) -> None:
+        """Update the displayed file name."""
+        self._file_label.configure(text=name)

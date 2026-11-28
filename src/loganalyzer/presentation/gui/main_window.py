@@ -1,7 +1,8 @@
 """Main window that wires all GUI sections together."""
 from tkinter import filedialog, messagebox, ttk
-from typing import Callable, Dict, Optional
+from typing import Callable, Dict, List, Optional
 
+from loganalyzer.models.column_spec import ColumnSpec
 from loganalyzer.models.load_result import LoadResult
 
 from .detail_panel import RecordDetailPanel
@@ -22,15 +23,15 @@ class MainWindow(ttk.Frame):
         master,
         load_result: LoadResult,
         summary: Dict[str, int],
+        columns: List[ColumnSpec],
         load_file_callback: Optional[LoadFileCallback] = None,
-        sort_callback=None
     ):
         """Build the window, wire selection to the details panel and show data."""
         super().__init__(master)
         self._load_result = load_result
         self._summary = summary
+        self._columns = columns
         self._load_file_callback = load_file_callback
-        self._sort_callback = sort_callback
         self._menu = None
         self._build_menu()
         self._build_layout()
@@ -74,10 +75,11 @@ class MainWindow(ttk.Frame):
         main_area.rowconfigure(0, weight=4)
         main_area.rowconfigure(2, weight=2, minsize=185)
 
-        self.log_table = LogTable(main_area, records, sort_callback=self._sort_callback)
+        self.log_table = LogTable(main_area, records, self._columns)
         self.log_table.grid(row=0, column=0, sticky="nsew")
         ttk.Separator(main_area, orient="horizontal").grid(row=1, column=0, sticky="ew")
         self.detail_panel = RecordDetailPanel(main_area)
+        self.detail_panel.set_role_keys(self._role_keys())
         self.detail_panel.grid(row=2, column=0, sticky="nsew")
 
         self._add_separator(5)
@@ -88,6 +90,10 @@ class MainWindow(ttk.Frame):
     def _add_separator(self, row: int) -> None:
         """Add a horizontal separator line at the given grid row."""
         ttk.Separator(self, orient="horizontal").grid(row=row, column=0, sticky="ew")
+
+    def _role_keys(self) -> Dict[str, str]:
+        """Map semantic roles to the actual record keys of the current schema."""
+        return {spec.role: spec.key for spec in self._columns if spec.role}
 
     def _update_status(self) -> None:
         """Show the loaded record count and the number of skipped bad lines."""
@@ -100,12 +106,15 @@ class MainWindow(ttk.Frame):
 
     def _apply_data(self, data) -> None:
         """Refresh every section after a new file has been loaded."""
-        load_result, summary = data
+        load_result, summary, columns = data
         self._load_result = load_result
         self._summary = summary
+        self._columns = columns
         self.top_bar.set_file(load_result.file_name or "(no file)", load_result.file_path)
         self.summary_panel.set_summary(summary)
-        self.log_table.set_records(load_result.records)
+        self.log_table.set_data(load_result.records, columns)
+        self.detail_panel.set_role_keys(self._role_keys())
+        self.status_bar.set_file_name(load_result.file_name or "(no file)")
         self.status_bar.set_record_count(load_result.record_count)
         self.log_table.select_first()
         self.detail_panel.show_record(load_result.records[0] if load_result.records else None)

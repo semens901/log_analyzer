@@ -1,0 +1,5 @@
+{"@timestamp": "2026-11-28T11:00:00.000", "severity": "INFO", "service": "svc-0", "msg": "aliased message 0", "host": "host-0", "status": 200}
+{"@timestamp": "2026-11-28T11:00:01.000", "severity": "WARN", "service": "svc-1", "msg": "aliased message 1", "host": "host-1", "status": 201}
+{"@timestamp": "2026-11-28T11:00:02.000", "severity": "ERR", "service": "svc-2", "msg": "aliased message 2", "host": "host-0", "status": 202}
+{"@timestamp": "2026-11-28T11:00:03.000", "severity": "FATAL", "service": "svc-3", "msg": "aliased message 3", "host": "host-1", "status": 203}
+{"@timestamp": "2026-11-28T11:00:04.000", "severity": "INFO", "service": "svc-4", "msg": "aliased message 4", "host": "host-0", "status": 204}

@@ -1,0 +1,9 @@
+[
+    {"timestamp": "2026-11-28T12:00:00.000", "level": "INFO", "message": "base"}
+    {"timestamp": "2026-11-28T12:00:01.000", "level": "ERROR", "message": "no logger"}
+    {"timestamp": "2026-11-28T12:00:02.000", "level": "WARNING", "message": "rare key", "error_code": "E42"}
+    {"timestamp": "2026-11-28T12:00:03.000", "level": "DEBUG", "message": "with context", "context": {"host": "localhost", "port": 5432}, "tags": ["db", "slow"]}
+    {"timestamp": "2026-11-28T12:00:04.000", "level": "CRITICAL", "message": "with retry", "retry": 3}
+    {"timestamp": null, "level": "INFO", "message": "null timestamp"}
+    {"timestamp": "2026-11-28T12:00:06.000", "level": null, "message": "null level"}
+]

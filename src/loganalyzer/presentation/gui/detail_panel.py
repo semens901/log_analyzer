@@ -3,8 +3,24 @@ import tkinter as tk
 from tkinter import ttk
 from typing import Any, Dict, Optional
 
+from loganalyzer.models.column_spec import (
+    ROLE_LEVEL,
+    ROLE_LOGGER,
+    ROLE_MESSAGE,
+    ROLE_TIME,
+)
+from loganalyzer.utils.level_utils import normalize_level
+
 from .theme import Palette, Fonts, level_color, mono_font, ui_font
 from .json_highlighter import configure_json_tags, render_record
+
+
+def _display(value: Any) -> str:
+    """Render a metadata value for the details panel."""
+    if value is None:
+        return "\u2014"
+    text = str(value)
+    return text if text else "\u2014"
 
 
 class RecordDetailPanel(ttk.Frame):
@@ -13,8 +29,13 @@ class RecordDetailPanel(ttk.Frame):
     def __init__(self, master):
         """Create the metadata labels and the read-only JSON view."""
         super().__init__(master, style="Panel.TFrame")
+        self._role_keys = {}
         self._build()
         self.show_record(None)
+
+    def set_role_keys(self, role_keys) -> None:
+        """Provide a role -> record-key mapping (detected from the schema)."""
+        self._role_keys = dict(role_keys)
 
     def _build(self) -> None:
         """Build the header, metadata rows, message label and JSON area."""
@@ -88,12 +109,18 @@ class RecordDetailPanel(ttk.Frame):
             render_record(self._json, None)
             return
 
-        level = str(record.get("level", ""))
+        level_key = self._role_keys.get(ROLE_LEVEL, "level")
+        time_key = self._role_keys.get(ROLE_TIME, "timestamp")
+        logger_key = self._role_keys.get(ROLE_LOGGER, "logger")
+        message_key = self._role_keys.get(ROLE_MESSAGE, "message")
+
+        level = normalize_level(record.get(level_key))
         if level:
             self._level_badge.configure(text=level, bg=level_color(level), fg="#1E1E1E")
         else:
             self._level_badge.configure(text="\u2014", bg=Palette.SURFACE, fg=Palette.TEXT)
-        self._time_lbl.configure(text=record.get("timestamp", "\u2014"))
-        self._logger_lbl.configure(text=record.get("logger", "\u2014"))
-        self._message_lbl.configure(text=record.get("message", ""))
+        self._time_lbl.configure(text=_display(record.get(time_key)))
+        self._logger_lbl.configure(text=_display(record.get(logger_key)))
+        message = record.get(message_key)
+        self._message_lbl.configure(text="" if message is None else str(message))
         render_record(self._json, record)

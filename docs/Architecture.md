@@ -1,7 +1,7 @@
 log_analyzer/
 │
 ├── src/
-│   └── log_analyzer/
+│   └── loganalyzer/
 │       │
 │       ├── __init__.py
 │       ├── __main__.py
@@ -16,6 +16,8 @@ log_analyzer/
 │       │   ├── __init__.py
 │       │   ├── parser.py
 │       │   ├── filter_engine.py
+│       │   ├── schema.py
+│       │   ├── sorter.py
 │       │   └── statistics.py
 │       │
 │       ├── models/
@@ -23,7 +25,8 @@ log_analyzer/
 │       │   ├── log_entry.py
 │       │   ├── read_result.py
 │       │   ├── parsing_result.py
-│       │   └── load_result.py
+│       │   ├── load_result.py
+│       │   └── column_spec.py
 │       │
 │       ├── presentation/
 │       │   ├── __init__.py
@@ -41,10 +44,12 @@ log_analyzer/
 │       │       ├── summary_panel.py
 │       │       ├── log_table.py
 │       │       ├── detail_panel.py
+│       │       ├── value_format.py
 │       │       └── status_bar.py
 │       │
 │       └── utils/
 │           ├── __init__.py
+│           ├── level_utils.py
 │           └── datetime_utils.py
 │
 ├── tests/
@@ -52,15 +57,26 @@ log_analyzer/
 │   ├── test_parser.py
 │   ├── test_filter_engine.py
 │   ├── test_statistics.py
+│   ├── test_schema_detection.py
+│   ├── test_value_format.py
 │   └── test_formatter.py
 │
 ├── examples/
-│   └── sample.jsonl
+│   ├── sample.jsonl
+│   ├── generate_log_samples.py
+│   └── test_logs/
 │
 ├── docs/
-|   ├── Description_of_features.md
-|   ├── ComponentDiagram.md
-│   └── architecture.md
+│   ├── Description_of_features.md
+│   ├── Description_of_features_ru.md
+│   ├── ComponentDiagram.md
+│   ├── ComponentDiagram_ru.md
+│   ├── Architecture.md
+│   ├── Architecture_ru.md
+│   └── gui/
+│       ├── README.md
+│       └── README_ru.md
 │
 ├── README.md
+├── README_ru.md
 └── .gitignore

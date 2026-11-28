@@ -1,5 +1,16 @@
 # Project Context — LogAnalyzer
 
+## 0. Canonical Project Location
+
+- Project root: `/home/simon/PythonProjects/LogAnalyzer/log_analyzer`
+- IDE workspace root: `/home/simon/PythonProjects/LogAnalyzer`
+- Python interpreter: `/home/simon/PythonProjects/LogAnalyzer/.venv/bin/python`
+- Import source root: `/home/simon/PythonProjects/LogAnalyzer/log_analyzer/src`
+
+The old `/home/simon/CppProjects/LogAnalyzer` copy was a stale duplicate and is
+deleted. Do not recreate it and do not use it. Always resolve the project under
+`PythonProjects`.
+
 ## 1. Project Overview
 
 LogAnalyzer is a Python application for reading, viewing, filtering, and analyzing log files in JSONL format.

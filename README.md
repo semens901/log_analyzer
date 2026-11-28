@@ -10,12 +10,17 @@ Implemented:
 
 - Layered package (Models / Data Access / Core / Application / Presentation).
 - **JSONL reader** (`data_access/jsonl_reader.py`) and **JSON parser** (`core/parser.py`).
-- Basic **statistics**: record count per log level (`core/statistics.py`).
+- Basic **statistics**: record count per log level (`core/statistics.py`,
+  level aliases like WARN/ERR/FATAL are normalised).
+- **Content-driven columns**: roles Time/Level/Logger/Message are detected through
+  common aliases; up to four additional keys are added by usefulness score
+  (total 6–8). Missing values are shown as `None`; nested objects/arrays occupy a
+  single column.
 - **Dark-theme Tkinter GUI** that loads `examples/sample.jsonl` by default and can
   open other JSONL files via **Open File**.
 
-Not implemented yet: filtering, searching, sorting, advanced analytics,
-live-tail and export.
+Not implemented yet: filtering, searching, row sorting (temporarily disabled in
+the dynamic table), advanced analytics, live-tail and export.
 
 ## Running the GUI
 

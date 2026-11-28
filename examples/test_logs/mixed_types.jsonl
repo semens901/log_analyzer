@@ -1,0 +1,4 @@
+{"timestamp": "2026-11-28T13:00:00.000", "level": "INFO", "value": 1, "flag": true}
+{"timestamp": "2026-11-28T13:00:01.000", "level": "INFO", "value": "one", "flag": false}
+{"timestamp": "2026-11-28T13:00:02.000", "level": "INFO", "value": null, "flag": null}
+{"timestamp": "2026-11-28T13:00:03.000", "level": "INFO", "value": 1.5}

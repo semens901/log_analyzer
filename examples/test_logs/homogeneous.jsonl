@@ -1,0 +1,5 @@
+{"timestamp": "2026-11-28T10:00:00.000", "level": "DEBUG", "logger": "app.0", "message": "message 0", "thread": "worker-0"}
+{"timestamp": "2026-11-28T10:00:01.000", "level": "INFO", "logger": "app.1", "message": "message 1", "thread": "worker-1"}
+{"timestamp": "2026-11-28T10:00:02.000", "level": "WARNING", "logger": "app.2", "message": "message 2", "thread": "worker-2"}
+{"timestamp": "2026-11-28T10:00:03.000", "level": "ERROR", "logger": "app.3", "message": "message 3", "thread": "worker-0"}
+{"timestamp": "2026-11-28T10:00:04.000", "level": "CRITICAL", "logger": "app.4", "message": "message 4", "thread": "worker-1"}

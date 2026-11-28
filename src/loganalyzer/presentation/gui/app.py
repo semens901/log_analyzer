@@ -4,8 +4,9 @@ The GUI only displays data passed in from the Application layer; it does not
 read files and contains no business logic.
 """
 import tkinter as tk
-from typing import Any, Callable, Dict, List, Optional
+from typing import Callable, Dict, List, Optional
 
+from loganalyzer.models.column_spec import ColumnSpec
 from loganalyzer.models.load_result import LoadResult
 
 from .main_window import MainWindow
@@ -17,7 +18,6 @@ MIN_WIDTH = 940
 MIN_HEIGHT = 600
 
 LoadFileCallback = Callable[[str], object]
-SortCallback = Callable[[List[Dict[str, Any]], str, bool], List[Dict[str, Any]]]
 
 
 def _center(root: tk.Tk, width: int, height: int) -> None:
@@ -32,8 +32,8 @@ def _center(root: tk.Tk, width: int, height: int) -> None:
 def launch(
     load_result: LoadResult,
     summary: Dict[str, int],
+    columns: List[ColumnSpec],
     load_file_callback: Optional[LoadFileCallback] = None,
-    sort_callback: Optional[SortCallback] = None,
 ) -> None:
     """Create the root window and start the Tk event loop."""
     root = tk.Tk()
@@ -43,9 +43,8 @@ def launch(
     _center(root, WINDOW_WIDTH, WINDOW_HEIGHT)
     # The GUI receives already loaded data; it does not read files itself.
     window = MainWindow(
-        root, load_result, summary,
+        root, load_result, summary, columns,
         load_file_callback=load_file_callback,
-        sort_callback=sort_callback,
     )
     window.pack(fill="both", expand=True)
     root.mainloop()

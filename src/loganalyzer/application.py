@@ -4,17 +4,18 @@ Loads a JSONL file (Data Access + Core) and launches the GUI (Presentation).
 This keeps file reading out of the presentation layer and business logic out of
 the widgets."""
 from pathlib import Path
-from typing import Dict, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 
 from loganalyzer.core.parser import parse_line
+from loganalyzer.core.schema import detect_columns
 from loganalyzer.core.statistics import compute_summary
 from loganalyzer.data_access.jsonl_reader import iter_lines
-from loganalyzer.core.sorter import sort_records
+from loganalyzer.models.column_spec import ColumnSpec, ROLE_LEVEL
 from loganalyzer.models.load_result import LoadResult
 
-# ``LoadResult`` plus a level -> count summary dictionary.
+# ``LoadResult``, level summary and the detected column specification.
 Summary = Dict[str, int]
-LoadedData = Tuple[LoadResult, Summary]
+LoadedData = Tuple[LoadResult, Summary, List[ColumnSpec]]
 
 def default_log_path() -> str:
     """Return the default example log file (``examples/sample.jsonl``)."""
@@ -42,9 +43,12 @@ def load_log_file(path: str) -> LoadResult:
 
 
 def _load(path: str) -> LoadedData:
-    """Load a file and return ``(LoadResult, level_summary)``."""
+    """Load a file and return ``(LoadResult, summary, columns)``."""
     result = load_log_file(path)
-    return result, compute_summary(result.records)
+    columns = detect_columns(result.records)
+    level_key = next((spec.key for spec in columns if spec.role == ROLE_LEVEL), "level")
+    summary = compute_summary(result.records, level_key=level_key)
+    return result, summary, columns
 
 
 def load_default() -> LoadedData:
@@ -54,13 +58,13 @@ def load_default() -> LoadedData:
 
 def run(path: Optional[str] = None) -> None:
     """Application entry point: load data, then start the GUI."""
-    load_result, summary = _load(path) if path else load_default()
+    load_result, summary, columns = _load(path) if path else load_default()
     # Import the GUI lazily so Data Access / Core do not require Tkinter.
     from loganalyzer.presentation.gui.app import launch
 
     launch(
         load_result=load_result,
         summary=summary,
+        columns=columns,
         load_file_callback=_load,
-        sort_callback=sort_records,
     )
