@@ -9,12 +9,12 @@ from typing import Dict, Optional, Tuple
 from loganalyzer.core.parser import parse_line
 from loganalyzer.core.statistics import compute_summary
 from loganalyzer.data_access.jsonl_reader import iter_lines
+from loganalyzer.core.sorter import sort_records
 from loganalyzer.models.load_result import LoadResult
 
 # ``LoadResult`` plus a level -> count summary dictionary.
 Summary = Dict[str, int]
 LoadedData = Tuple[LoadResult, Summary]
-
 
 def default_log_path() -> str:
     """Return the default example log file (``examples/sample.jsonl``)."""
@@ -58,4 +58,9 @@ def run(path: Optional[str] = None) -> None:
     # Import the GUI lazily so Data Access / Core do not require Tkinter.
     from loganalyzer.presentation.gui.app import launch
 
-    launch(load_result=load_result, summary=summary, load_file_callback=_load)
+    launch(
+        load_result=load_result,
+        summary=summary,
+        load_file_callback=_load,
+        sort_callback=sort_records,
+    )

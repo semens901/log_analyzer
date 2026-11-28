@@ -1,6 +1,7 @@
 """Aggregate statistics over parsed records (Core layer)."""
 from typing import Any, Dict, List
 
+# Canonical severity order shared by statistics and sorting.
 LEVELS = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
 
 

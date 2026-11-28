@@ -23,12 +23,14 @@ class MainWindow(ttk.Frame):
         load_result: LoadResult,
         summary: Dict[str, int],
         load_file_callback: Optional[LoadFileCallback] = None,
+        sort_callback=None
     ):
         """Build the window, wire selection to the details panel and show data."""
         super().__init__(master)
         self._load_result = load_result
         self._summary = summary
         self._load_file_callback = load_file_callback
+        self._sort_callback = sort_callback
         self._menu = None
         self._build_menu()
         self._build_layout()
@@ -72,7 +74,7 @@ class MainWindow(ttk.Frame):
         main_area.rowconfigure(0, weight=4)
         main_area.rowconfigure(2, weight=2, minsize=185)
 
-        self.log_table = LogTable(main_area, records)
+        self.log_table = LogTable(main_area, records, sort_callback=self._sort_callback)
         self.log_table.grid(row=0, column=0, sticky="nsew")
         ttk.Separator(main_area, orient="horizontal").grid(row=1, column=0, sticky="ew")
         self.detail_panel = RecordDetailPanel(main_area)
