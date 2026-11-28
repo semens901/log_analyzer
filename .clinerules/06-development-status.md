@@ -168,17 +168,17 @@ The AI agent must inspect the repository before updating this section.
 
 | Component | Status | Notes |
 |---|---|---|
-| Project initialization | Unknown | Inspect repository |
-| JSONL reader | Unknown | Inspect repository |
-| JSON parser | Unknown | Inspect repository |
-| Data models | Unknown | Inspect repository |
-| Filtering | Unknown | Inspect repository |
-| Searching | Unknown | Inspect repository |
-| Statistics | Unknown | Inspect repository |
-| Presentation layer | Unknown | Inspect repository |
-| Application entry point | Unknown | Inspect repository |
-| Automated tests | Unknown | Inspect repository |
-| Documentation | Unknown | Inspect repository |
+| Project initialization | Implemented | Layered package `src/loganalyzer/` (Models / Data Access / Core / Application / Presentation). |
+| JSONL reader | Implemented | `data_access/jsonl_reader.py` — streamed line reading. |
+| JSON parser | Implemented | `core/parser.py` — parses JSON objects; reports malformed lines. |
+| Data models | Implemented | `ParsingResult`, `LoadResult`. |
+| Filtering | Not implemented | `core/filter_engine.py` is empty. |
+| Searching | Not implemented | Not implemented. |
+| Statistics | Implemented | `core/statistics.py` — per-level counts. |
+| Presentation layer | Implemented | Tkinter dark GUI in `presentation/gui/`. |
+| Application entry point | Implemented | `python -m loganalyzer` loads `examples/sample.jsonl` by default. |
+| Automated tests | In progress | `unittest` tests for reader, parser, statistics. |
+| Documentation | In progress | README / Architecture / docs/gui updated; ComponentDiagram still aspirational. |
 
 Do not replace `Unknown` with `Implemented` or `Tested` without inspecting the actual implementation.
 

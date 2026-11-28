@@ -1,7 +1,7 @@
-loganalyzer/
+log_analyzer/
 │
 ├── src/
-│   └── loganalyzer/
+│   └── log_analyzer/
 │       │
 │       ├── __init__.py
 │       ├── __main__.py
@@ -21,12 +21,27 @@ loganalyzer/
 │       ├── models/
 │       │   ├── __init__.py
 │       │   ├── log_entry.py
-│       │   └── read_result.py
+│       │   ├── read_result.py
+│       │   ├── parsing_result.py
+│       │   └── load_result.py
 │       │
 │       ├── presentation/
 │       │   ├── __init__.py
 │       │   ├── formatter.py
-│       │   └── terminal.py
+│       │   ├── terminal.py
+│       │   └── gui/
+│       │       ├── __init__.py
+│       │       ├── app.py
+│       │       ├── main_window.py
+│       │       ├── theme.py
+│       │       ├── demo_data.py
+│       │       ├── json_highlighter.py
+│       │       ├── menu_bar.py
+│       │       ├── top_bar.py
+│       │       ├── summary_panel.py
+│       │       ├── log_table.py
+│       │       ├── detail_panel.py
+│       │       └── status_bar.py
 │       │
 │       └── utils/
 │           ├── __init__.py
