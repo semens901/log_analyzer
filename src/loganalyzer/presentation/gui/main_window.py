@@ -77,6 +77,7 @@ class MainWindow(ttk.Frame):
 
         self.log_table = LogTable(main_area, records, self._columns)
         self.log_table.grid(row=0, column=0, sticky="nsew")
+        
         ttk.Separator(main_area, orient="horizontal").grid(row=1, column=0, sticky="ew")
         self.detail_panel = RecordDetailPanel(main_area)
         self.detail_panel.set_role_keys(self._role_keys())

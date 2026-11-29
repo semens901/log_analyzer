@@ -11,6 +11,7 @@ from loganalyzer.utils.level_utils import normalize_level
 from .search_bar import ColumnSearchBar
 from .theme import Fonts, level_color
 from .value_format import format_cell_value
+from .json_highlighter import format_record
 
 Record = Dict[str, Any]
 _LEVEL_TAGS = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
@@ -40,11 +41,13 @@ class LogTable(ttk.Frame):
         self._level_key = self._find_role_key(ROLE_LEVEL)
         self._cell_font = tkfont.Font(root=self, family=Fonts.FAMILY_UI,
                                       size=Fonts.SIZE_BASE)
-
         # All state must exist before the widgets are built and populated.
         self._rebuild_record_iids()
         self._build()
         self._populate()
+
+        self._clear_initial_selection()
+        self.after_idle(self._clear_initial_selection)
 
 
     def _find_role_key(self, role: str) -> Optional[str]:
@@ -88,6 +91,7 @@ class LogTable(ttk.Frame):
             self.tree.tag_configure(level, foreground=level_color(level), font=font)
 
         self.tree.bind("<<TreeviewSelect>>", self._handle_select)
+        self.tree.bind("<Control-c>", self._copy_selected_record)
         self.tree.bind(
             "<B1-Motion>",
             lambda _event: self._sync_search_widths(),
@@ -229,7 +233,7 @@ class LogTable(ttk.Frame):
                 tags=self._tags_for(record),
                 values=values,
             )
-
+        
         self._fit_columns_to_content()
 
 
@@ -328,6 +332,14 @@ class LogTable(ttk.Frame):
         selection = self.tree.selection()
         return self._iid_to_record.get(selection[0]) if selection else None
 
+    def _copy_selected_record(self, _event=None) -> str:
+        """Copy the selected record as formatted JSON."""
+        record = self._selected_record()
+        if record is not None:
+            self.clipboard_clear()
+            self.clipboard_append(format_record(record))
+        return "break"
+
     def _capture_view_state(self):
         """Return the selected record, its row index and the viewport top."""
         selection = self.tree.selection()
@@ -378,3 +390,9 @@ class LogTable(ttk.Frame):
             self._sort_descending = False
 
         self._rebuild_view(keep_selection=True, keep_position=True)
+
+    def _clear_initial_selection(self):
+        # Замените self._tree на реальное имя атрибута (например, self.tree или self._treeview)
+        if self.tree.selection():
+            self.tree.selection_remove(self.tree.selection())
+        self.tree.focus("")
