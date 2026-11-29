@@ -3,7 +3,10 @@
 The GUI only displays data passed in from the Application layer; it does not
 read files and contains no business logic.
 """
+import os
+import sys
 import tkinter as tk
+from pathlib import Path
 from typing import Callable, Dict, List, Optional
 
 from loganalyzer.models.column_spec import ColumnSpec
@@ -18,6 +21,38 @@ MIN_WIDTH = 940
 MIN_HEIGHT = 600
 
 LoadFileCallback = Callable[[str], object]
+
+
+def _find_tcl_library(name: str, script: str) -> Optional[Path]:
+    """Find system Tcl/Tk scripts when the Python build path is unavailable."""
+    candidates = [
+        Path(sys.prefix) / "lib" / name,
+        Path(sys.base_prefix) / "lib" / name,
+        Path("/usr/lib") / name,
+        Path("/usr/share/tcltk") / name,
+        Path("/usr/local/lib") / name,
+    ]
+    for parent in (Path("/usr/lib"), Path("/usr/local/lib")):
+        candidates.extend(parent.glob("*/" + name))
+
+    for candidate in candidates:
+        if (candidate / script).is_file():
+            return candidate
+    return None
+
+
+def _configure_tcl_libraries() -> None:
+    """Use installed Tcl/Tk scripts if this Python build's paths are missing."""
+    for variable, name, script in (
+        ("TCL_LIBRARY", "tcl%s" % tk.TclVersion, "init.tcl"),
+        ("TK_LIBRARY", "tk%s" % tk.TkVersion, "tk.tcl"),
+    ):
+        configured = os.environ.get(variable)
+        if configured and (Path(configured) / script).is_file():
+            continue
+        library = _find_tcl_library(name, script)
+        if library is not None:
+            os.environ[variable] = str(library)
 
 
 def _center(root: tk.Tk, width: int, height: int) -> None:
@@ -36,6 +71,7 @@ def launch(
     load_file_callback: Optional[LoadFileCallback] = None,
 ) -> None:
     """Create the root window and start the Tk event loop."""
+    _configure_tcl_libraries()
     root = tk.Tk()
     root.title("LogAnalyzer")
     root.minsize(MIN_WIDTH, MIN_HEIGHT)
@@ -48,4 +84,3 @@ def launch(
     )
     window.pack(fill="both", expand=True)
     root.mainloop()
-

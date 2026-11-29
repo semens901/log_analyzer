@@ -11,6 +11,10 @@ The old `/home/simon/CppProjects/LogAnalyzer` copy was a stale duplicate and is
 deleted. Do not recreate it and do not use it. Always resolve the project under
 `PythonProjects`.
 
+If a tool shell reports `/home/simon/CppProjects/...` as its starting directory,
+that is a stale session artifact, not the project location. Use absolute paths
+or `cd` to the canonical path above before running commands.
+
 ## 1. Project Overview
 
 LogAnalyzer is a Python application for reading, viewing, filtering, and analyzing log files in JSONL format.

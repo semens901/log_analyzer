@@ -195,5 +195,16 @@ def configure_theme(root: tk.Tk) -> None:
         padding=(8, 6),
     )
     style.map("Treeview.Heading", background=[("active", Palette.SURFACE_ALT)])
+
+    # --- Search entries above the table -----------------------------------
+    style.configure(
+        "Search.TEntry",
+        fieldbackground=Palette.SURFACE,
+        foreground=Palette.TEXT,
+        bordercolor=Palette.BORDER,
+        padding=(4, 2),
+    )
+    style.map("Search.TEntry", bordercolor=[("focus", Palette.ACCENT)])
+
     # Remove the focus ring rectangle drawn inside the tree area.
     style.layout("Treeview", [("Treeview.treearea", {"sticky": "nswe"})])
