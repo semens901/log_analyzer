@@ -103,6 +103,10 @@ class LogTable(ttk.Frame):
             add="+",
         )
 
+        self.winfo_toplevel().bind("<Shift-F3>", self.on_find_next)
+        self.winfo_toplevel().bind("<Shift-F2>", self.on_find_prev)
+
+
     def _on_xview(self, *args) -> None:
         """Scroll table and search row horizontally together."""
         self.tree.xview(*args)
@@ -396,3 +400,100 @@ class LogTable(ttk.Frame):
         if self.tree.selection():
             self.tree.selection_remove(self.tree.selection())
         self.tree.focus("")
+
+    def _get_level_col_id(self) -> Optional[str]:
+        """Возвращает ID столбца Level."""
+        for index, col in enumerate(self._columns):
+            # Проверяем все возможные имена полей в ColumnSpec и текст заголовка в Treeview
+            col_id = self._column_ids[index]
+            heading_text = str(self.tree.heading(col_id, "text")).strip().lower()
+            col_key = str(getattr(col, "key", "")).strip().lower()
+            
+            if (self._level_key and col_key == str(self._level_key).lower()) or heading_text == "level":
+                return col_id
+        return None
+
+
+    def on_find_next(self, event=None):
+        self._jump_to_same_level(step=1)
+        return "break"
+
+    def on_find_prev(self, event=None):
+        self._jump_to_same_level(step=-1)
+        return "break"
+
+    def _jump_to_same_level(self, step: int = 1) -> bool:
+        """Переключает выделение на следующую/предыдущую строку с таким же Level, как у текущей."""
+        col_id = self._get_level_col_id()
+        if not col_id:
+            return False
+
+        items = self.tree.get_children("")
+        selected = self.tree.selection()
+
+        if not items:
+            return False
+
+        # Проверяем, что есть хотя бы одна выделенная строка и берем её ID через [0]
+        if not selected or selected[0] not in items:
+            first_iid = items[0]
+            self.tree.selection_set(first_iid)
+            self.tree.focus(first_iid)
+            self.tree.see(first_iid)
+            return True
+
+        current_iid = selected[0]
+        # Берем значение Level именно из текущей выделенной строки
+        target_level = str(self.tree.set(current_iid, col_id)).strip().lower()
+        start_index = items.index(current_iid)
+        total = len(items)
+
+        # Ищем по кругу следующую строку с точно таким же Level
+        for offset in range(1, total + 1):
+            idx = (start_index + offset * step) % total
+            iid = items[idx]
+            cell_level = str(self.tree.set(iid, col_id)).strip().lower()
+
+            if cell_level == target_level:
+                self.tree.selection_set(iid)
+                self.tree.focus(iid)
+                self.tree.see(iid)
+                return True
+
+        return False
+
+
+    def select_next_by_column(self, col_id: str, query: str, step: int = 1) -> bool:
+        """
+        Переключает выделение на следующую (step=1) или предыдущую (step=-1) строку,
+        где значение в столбце col_id содержит текст query.
+        """
+        items = self.tree.get_children("")
+        if not items or not query:
+            return False
+
+        query_lower = query.lower()
+        selected = self.tree.selection()
+
+        # Определяем, с какого индекса начинать поиск
+        if selected and selected[0] in items:
+            start_index = items.index(selected[0])
+        else:
+            start_index = -1 if step > 0 else 0
+
+        total = len(items)
+        # Проходим по всем строкам по кругу начиная со следующей
+        for offset in range(1, total + 1):
+            idx = (start_index + offset * step) % total
+            iid = items[idx]
+            
+            # Получаем текст из нужного столбца (например, "col_0")
+            cell_text = str(self.tree.set(iid, col_id)).lower()
+            
+            if query_lower in cell_text:
+                self.tree.selection_set(iid)  # Выделяем найденную строку
+                self.tree.focus(iid)          # Переводим на неё фокус
+                self.tree.see(iid)            # Прокручиваем таблицу до этой строки
+                return True
+
+        return False
